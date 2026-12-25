@@ -1,0 +1,17 @@
+{
+  "_readme": "Optional. Copy to config.json (gitignored) and keep only what you want to change; everything has a default.",
+  "advisor_model": "fable",
+  "ollama": {
+    "base_url": "https://ollama.com/v1",
+    "api_key_env": "OLLAMA_API_KEY",
+    "key_file": "",
+    "families": {
+      "kimi": "^kimi-k(\\d+(?:\\.\\d+)?)(?:-pro)?$",
+      "glm": "^glm-(\\d+(?:\\.\\d+)?)$"
+    }
+  },
+  "guard": {
+    "names_file": "",
+    "extra_patterns": {}
+  }
+}
