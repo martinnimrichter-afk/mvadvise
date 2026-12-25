@@ -105,12 +105,12 @@ def _queued(prompt, kind="human", mode="prompt"):
     return {"type": "attachment", "attachment": {"type": "queued_command", "commandMode": mode, "prompt": prompt, "origin": {"kind": kind}}}
 
 
-def test_messages_typed_while_claude_works_are_included_once(tmp_path):
+def test_messages_typed_while_claude_works_are_included(tmp_path):
     p = _transcript(tmp_path, _user("task"), _queued("DO NOT touch production"), _queued([text("and use TABS")]),
-                    _queued("TWICE"), _user("TWICE"), {"type": "attachment", "attachment": {"type": "other", "prompt": "NOISE"}},
+                    _user("yes"), _queued("yes"), {"type": "attachment", "attachment": {"type": "other", "prompt": "NOISE"}},
                     _queued("BUILD done", "task-notification", "task-notification"), _user("AGENT says yes", origin={"kind": "peer"}))
     h = m.condense(p)
-    assert "## USER\nDO NOT touch production" in h and "## USER\nand use TABS" in h and h.count("TWICE") == 1 and "NOISE" not in h
+    assert "## USER\nDO NOT touch production" in h and "## USER\nand use TABS" in h and h.count("## USER\nyes") == 2 and "NOISE" not in h
     # neither a notification nor another agent speaks for the user
     assert "## SYSTEM\nBUILD done" in h and "## SYSTEM\nAGENT says yes" in h
 
@@ -134,7 +134,7 @@ def test_secrets_are_removed_from_the_transcript(tmp_path, secret):
                                   "postgres://admin:S3cretPw9@db:5432/x", "Authorization: Basic QWxhZGRpbjpvcGVu",
                                   "sk_live_" + "a1B2" * 5, "glpat-" + "a1B2" * 5, "heslo je Tajne1234", "heslo Tajne1234",
                                   "the password is Made1234", "password: onlyletters", 'password: str = "onlyletters"',
-                                  "SECRET=onlyletters", '"token": "abc123def"', "api_key=AbCdEfGhIj", "password = 'Made(1)'",
+                                  "SECRET=onlyletters", "pwd=x1", "BOT_TOKEN=onlyletters", '"token": "abc123def"', "api_key=AbCdEfGhIj", "password = 'Made(1)'",
                                   "login admin / Made1234", "key sk-ant-api03-" + "a1B2" * 10])
 def test_personal_data_is_found_without_any_configuration(line):
     assert m.personal_data("first line\n" + line, m.load_config()["guard"])

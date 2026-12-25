@@ -71,7 +71,8 @@ _PASSWORD = re.compile(
 _CODE = r"(?!(?:none|null|true|false|str|string|os\.environ\S*|[a-z_][\w.]*\(\S*\))(?:[\s,;)\"']|$))"
 _SET = r"[\w-]{0,40}[\"']?(?:\s*:\s*str)?\s*[=:](?!=)\s*(?:[\"']|" + _CODE + ")"
 _CREDENTIAL = re.compile(
-    r"(?i)(?:passwo?r?d|passphrase|heslo)" + _SET + r"[^\s\"']"
+    r"(?i)(?:passwo?r?d|pwd|passphrase|heslo)" + _SET + r"[^\s\"']"
+    r"|(?-i:[A-Z0-9_]{0,40}(?:TOKEN|API_?KEY)=)[\"']?[^\s\"'$(){}]{6,}"
     r"|secret(?!s)" + _SET + r"[^\s\"']{6,}"
     r"|(?:token(?!s)|api[_-]?key|access[_-]?key)" + _SET + r"(?=\S*\d|(?-i:\S*[a-z]\S*[A-Z]|\S*[A-Z]\S*[a-z]))[^\s\"']{6,}"
     r"|(?:passwo?r?d|passphrase|heslo|token|secret)\s+(?:(?:is|je)\s+)?[\"']?(?=\S*\d)(?=\S*[a-z])\S{6,}"
@@ -139,9 +140,7 @@ def _messages(path: Path) -> list[dict]:
         summary = [d for d in new if d.get("isCompactSummary")]
         rows = summary + kept + [d for d in new if not d.get("isCompactSummary")]
     rows = [_queued(d) for d in rows]
-    typed = {_text((d.get("message") or {}).get("content")).strip() for d in rows if d.get("type") == "user" and not d.get("queued")}
-    return [d for d in rows if d.get("type") in ("user", "assistant") and not d.get("isSidechain")
-            and not (d.get("queued") and _text(d["message"]["content"]).strip() in typed)]
+    return [d for d in rows if d.get("type") in ("user", "assistant") and not d.get("isSidechain")]
 
 
 def _queued(d: dict) -> dict:
@@ -150,7 +149,7 @@ def _queued(d: dict) -> dict:
     if d.get("type") != "attachment" or a.get("type") != "queued_command":
         return d
     origin = a.get("origin") or {"kind": "human" if a.get("commandMode") == "prompt" else "other"}
-    return {**d, "type": "user", "queued": True, "origin": origin, "message": {"content": a.get("prompt") or ""}}
+    return {**d, "type": "user", "origin": origin, "message": {"content": a.get("prompt") or ""}}
 
 
 def _segments(path: Path):
